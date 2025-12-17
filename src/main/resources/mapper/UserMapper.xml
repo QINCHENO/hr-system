@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hrm.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.hrm.entity.User">
+        <id column="id" property="id" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="real_name" property="realName" />
+        <result column="email" property="email" />
+        <result column="phone" property="phone" />
+        <result column="role" property="role" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="remark" property="remark" />
+        <!-- 如果有机构字段 -->
+        <!-- <result column="org_id" property="orgId" /> -->
+        <!-- <result column="dept_id" property="deptId" /> -->
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, username, password, real_name, email, phone, role, status,
+        create_time, update_time, remark
+    </sql>
+
+    <!-- 基础查询方法 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        WHERE username = #{username}
+    </select>
+
+    <select id="findByEmail" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        WHERE email = #{email}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 新增的查询方法（根据你的UserService接口） -->
+    <select id="selectByRole" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        WHERE role = #{role}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByOrgId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        <!-- 如果表中有机构ID字段，取消注释下面这行 -->
+        <!-- WHERE org_id = #{orgId} -->
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="searchUsers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user
+        WHERE username LIKE CONCAT('%', #{keyword}, '%')
+        OR real_name LIKE CONCAT('%', #{keyword}, '%')
+        OR email LIKE CONCAT('%', #{keyword}, '%')
+        OR phone LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计方法 -->
+    <select id="countAllUsers" resultType="int">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <select id="countUsersByRole" resultType="map">
+        SELECT role, COUNT(*) as count
+        FROM user
+        GROUP BY role
+    </select>
+
+    <select id="countUsersByStatus" resultType="map">
+        SELECT
+            CASE status
+                WHEN 1 THEN '启用'
+                ELSE '禁用'
+                END as status_name,
+            COUNT(*) as count
+        FROM user
+        GROUP BY status
+    </select>
+
+    <select id="countTodayNewUsers" resultType="int">
+        SELECT COUNT(*)
+        FROM user
+        WHERE DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 插入用户 -->
+    <insert id="insert" parameterType="com.hrm.entity.User"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO user (
+            username, password, real_name, email, phone,
+            role, status, create_time, update_time, remark
+        ) VALUES (
+                     #{username}, #{password}, #{realName}, #{email}, #{phone},
+                     #{role}, #{status}, #{createTime}, #{updateTime}, #{remark}
+                 )
+    </insert>
+
+    <!-- 更新用户 -->
+    <update id="updateById" parameterType="com.hrm.entity.User">
+        UPDATE user
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="role != null and role != ''">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+</mapper>
